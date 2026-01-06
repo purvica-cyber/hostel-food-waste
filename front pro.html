@@ -1,0 +1,2020 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hostel Food Waste Monitoring System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #2E7D32;
+            --primary-dark: #1B5E20;
+            --secondary: #FF9800;
+            --danger: #f44336;
+            --warning: #ff9800;
+            --success: #4caf50;
+            --light: #f5f5f5;
+            --dark: #333;
+            --gray: #666;
+            --light-gray: #eee;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+        }
+
+        /* Header */
+        .header {
+            background: var(--primary);
+	    background URL:"https://content3.jdmagicbox.com/";
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .logo h1 {
+            font-size: 1.5rem;
+        }
+
+        .logo i {
+            font-size: 2rem;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .avatar {
+            width: 40px;
+            height: 40px;
+            background: white;
+            color: var(--primary);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+        }
+
+        /* Navigation */
+        .nav {
+            background: white;
+            padding: 0 2rem;
+            display: flex;
+            gap: 2rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            padding: 1rem 0;
+            cursor: pointer;
+            color: var(--gray);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+        }
+
+        .nav-item:hover, .nav-item.active {
+            color: var(--primary);
+            border-bottom-color: var(--primary);
+        }
+
+        /* Main Content */
+        .main {
+            padding: 2rem;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Dashboard */
+        .dashboard {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.2rem;
+            color: var(--dark);
+        }
+
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .icon-red { background: var(--danger); }
+        .icon-green { background: var(--success); }
+        .icon-orange { background: var(--warning); }
+        .icon-blue { background: #2196f3; }
+
+        .card-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: var(--dark);
+            margin-bottom: 0.5rem;
+        }
+
+        .card-subtext {
+            color: var(--gray);
+            font-size: 0.9rem;
+        }
+
+        .trend-up { color: var(--success); }
+        .trend-down { color: var(--danger); }
+
+        /* Forms */
+        .form-container {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--dark);
+            font-weight: 500;
+        }
+
+        .form-input, .form-select, .form-textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: border 0.3s;
+        }
+
+        .form-input:focus, .form-select:focus, .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .form-textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 5px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+
+        .btn-secondary {
+            background: var(--light-gray);
+            color: var(--dark);
+        }
+
+        .btn-secondary:hover {
+            background: #ddd;
+        }
+
+        .btn-small {
+            padding: 0.25rem 0.75rem;
+            font-size: 0.9rem;
+        }
+
+        /* Tables */
+        .table-container {
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: var(--dark);
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-warning { background: #fff3cd; color: #856404; }
+        .badge-danger { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .badge-primary { background: #d1ecf1; color: #0c5460; }
+
+        /* Food Category Tags */
+        .food-category {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 15px;
+            font-size: 0.8rem;
+            margin: 0.25rem;
+        }
+
+        .category-breakfast { background: #e3f2fd; color: #1565c0; }
+        .category-lunch { background: #f3e5f5; color: #7b1fa2; }
+        .category-dinner { background: #e8f5e8; color: #2e7d32; }
+        .category-snack { background: #fff3e0; color: #ef6c00; }
+
+        /* Charts */
+        .chart-container {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            margin-bottom: 2rem;
+        }
+
+        /* Auth Page */
+        .auth-container {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+        }
+
+        .auth-card {
+            background: white;
+            border-radius: 15px;
+            padding: 3rem;
+            width: 100%;
+            max-width: 400px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .auth-title {
+            text-align: center;
+            margin-bottom: 2rem;
+            color: var(--dark);
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 1.5rem;
+            color: var(--gray);
+        }
+
+        .auth-switch a {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        /* Alert */
+        .alert {
+            padding: 1rem;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-warning {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        /* Tabs */
+        .tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 0.5rem;
+        }
+
+        .tab {
+            padding: 0.5rem 1.5rem;
+            cursor: pointer;
+            border-radius: 5px 5px 0 0;
+            color: var(--gray);
+            transition: all 0.3s;
+        }
+
+        .tab:hover, .tab.active {
+            color: var(--primary);
+            background: rgba(46, 125, 50, 0.1);
+        }
+
+        /* Food Items Grid */
+        .food-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 1rem 0;
+        }
+
+        .food-card {
+            background: white;
+            border-radius: 8px;
+            padding: 1rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .food-card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            border-color: var(--primary);
+        }
+
+        .food-card.selected {
+            border-color: var(--primary);
+            background: #e8f5e9;
+        }
+
+        .food-icon {
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: var(--primary);
+        }
+
+        .food-name {
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .food-cat {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+
+        /* Hidden class */
+        .hidden {
+            display: none !important;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 10px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        /* Utility */
+        .text-center { text-align: center; }
+        .mt-1 { margin-top: 1rem; }
+        .mt-2 { margin-top: 2rem; }
+        .mt-3 { margin-top: 3rem; }
+        .mb-1 { margin-bottom: 1rem; }
+        .mb-2 { margin-bottom: 2rem; }
+        .mb-3 { margin-bottom: 3rem; }
+        .flex { display: flex; }
+        .flex-between { display: flex; justify-content: space-between; align-items: center; }
+        .gap-1 { gap: 1rem; }
+        .w-100 { width: 100%; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .form-row { grid-template-columns: 1fr; }
+            .nav { flex-wrap: wrap; }
+            .dashboard { grid-template-columns: 1fr; }
+            .header { flex-direction: column; gap: 1rem; }
+            .food-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Screen -->
+    <div id="authScreen" class="auth-container">
+        <div class="auth-card">
+            <h2 class="auth-title">
+                <i class="fas fa-recycle"></i> Waste Monitor
+            </h2>
+            <div id="loginForm">
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="loginUsername" class="form-input" placeholder="Enter username" value="admin">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="loginPassword" class="form-input" placeholder="Enter password" value="admin123">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select id="loginRole" class="form-select">
+                        <option value="admin">Admin</option>
+                        <option value="manager">Hostel Manager</option>
+                        <option value="staff">Kitchen Staff</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+                <button onclick="login()" class="btn btn-primary w-100">Login</button>
+                <p class="auth-switch">Don't have an account? <a href="#" onclick="showRegister()">Register</a></p>
+            </div>
+            <div id="registerForm" class="hidden">
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" id="regName" class="form-input" placeholder="Enter full name">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" id="regEmail" class="form-input" placeholder="Enter email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Username</label>
+                    <input type="text" id="regUsername" class="form-input" placeholder="Choose username">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" id="regPassword" class="form-input" placeholder="Create password">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Role</label>
+                    <select id="regRole" class="form-select">
+                        <option value="staff">Kitchen Staff</option>
+                        <option value="manager">Hostel Manager</option>
+                        <option value="student">Student</option>
+                    </select>
+                </div>
+                <button onclick="register()" class="btn btn-primary w-100">Register</button>
+                <p class="auth-switch">Already have an account? <a href="#" onclick="showLogin()">Login</a></p>
+            </div>
+            <div id="authMessage" class="alert hidden mt-2"></div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="appScreen" class="hidden">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <i class="fas fa-recycle"></i>
+                <h1>Hostel Food Waste Monitor</h1>
+            </div>
+            <div class="user-info">
+                <div class="avatar" id="userAvatar">A</div>
+                <div>
+                    <div id="userName">Admin User</div>
+                    <div id="userRole" style="font-size: 0.9rem; opacity: 0.8;">Administrator</div>
+                </div>
+                <button onclick="logout()" class="btn btn-secondary">
+                    <i class="fas fa-sign-out-alt"></i> Logout
+                </button>
+            </div>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="nav">
+            <div class="nav-item active" onclick="showPage('dashboard')">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </div>
+            <div class="nav-item" onclick="showPage('record')">
+                <i class="fas fa-utensils"></i> Record Waste
+            </div>
+            <div class="nav-item" onclick="showPage('foodItems')">
+                <i class="fas fa-hamburger"></i> Food Items
+            </div>
+            <div class="nav-item" onclick="showPage('analytics')">
+                <i class="fas fa-chart-pie"></i> Analytics
+            </div>
+            <div class="nav-item" onclick="showPage('inventory')">
+                <i class="fas fa-warehouse"></i> Inventory
+            </div>
+            <div class="nav-item" onclick="showPage('reports')">
+                <i class="fas fa-file-alt"></i> Reports
+            </div>
+            <div class="nav-item" onclick="showPage('users')">
+                <i class="fas fa-users"></i> Users
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main">
+            <!-- Dashboard Page -->
+            <div id="dashboardPage" class="page">
+                <h2>Dashboard Overview</h2>
+                <div class="dashboard mt-2">
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Today's Waste</h3>
+                            <div class="card-icon icon-red">
+                                <i class="fas fa-trash"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="todayWaste">25.4 kg</div>
+                        <div class="card-subtext">
+                            <span class="trend-down"><i class="fas fa-arrow-down"></i> 12% from yesterday</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Weekly Average</h3>
+                            <div class="card-icon icon-orange">
+                                <i class="fas fa-calendar-week"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="weeklyAvg">18.7 kg/day</div>
+                        <div class="card-subtext">
+                            <span class="trend-up"><i class="fas fa-arrow-up"></i> 8% better than last week</span>
+                        </div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Meals Served</h3>
+                            <div class="card-icon icon-green">
+                                <i class="fas fa-utensils"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="mealsServed">342</div>
+                        <div class="card-subtext">Today across all hostels</div>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h3 class="card-title">Waste Reduction</h3>
+                            <div class="card-icon icon-blue">
+                                <i class="fas fa-leaf"></i>
+                            </div>
+                        </div>
+                        <div class="card-value" id="wasteReduction">15%</div>
+                        <div class="card-subtext">Compared to last month</div>
+                    </div>
+                </div>
+
+                <div class="chart-container mt-2">
+                    <h3>Waste Trend (Last 7 Days)</h3>
+                    <canvas id="wasteTrendChart"></canvas>
+                </div>
+
+                <div class="flex-between mt-2">
+                    <div class="chart-container" style="width: 48%;">
+                        <h3>Waste by Meal Type</h3>
+                        <canvas id="mealWasteChart"></canvas>
+                    </div>
+                    <div class="chart-container" style="width: 48%;">
+                        <h3>Top Wasted Items</h3>
+                        <canvas id="topWasteChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="table-container mt-2">
+                    <h3>Recent Waste Records</h3>
+                    <table id="recentWasteTable">
+                        <thead>
+                            <tr>
+                                <th>Time</th>
+                                <th>Meal</th>
+                                <th>Food Item</th>
+                                <th>Waste Type</th>
+                                <th>Quantity</th>
+                                <th>Recorded By</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recentWasteBody">
+                            <!-- Filled by JavaScript -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Record Waste Page -->
+            <div id="recordPage" class="page hidden">
+                <h2>Record New Waste</h2>
+                <div class="form-container mt-2">
+                    <div class="form-group">
+                        <label class="form-label">Meal Session</label>
+                        <select id="mealSession" class="form-select" onchange="filterFoodItems()">
+                            <option value="">Select Meal Session</option>
+                            <option value="breakfast">Breakfast (7:00-9:00 AM)</option>
+                            <option value="lunch">Lunch (12:00-2:00 PM)</option>
+                            <option value="dinner">Dinner (7:00-9:00 PM)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Select Food Item</label>
+                        <div id="foodItemsContainer" class="food-grid">
+                            <!-- Food items will be populated here -->
+                        </div>
+                        <div class="flex-between mt-1">
+                            <div>
+                                <button onclick="showAllFoodItems()" class="btn btn-small btn-secondary">Show All</button>
+                                <button onclick="clearFoodSelection()" class="btn btn-small btn-secondary">Clear Selection</button>
+                            </div>
+                            <div id="selectedFoodInfo" class="hidden">
+                                Selected: <span id="selectedFoodName" class="badge badge-primary"></span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Waste Type</label>
+                            <select id="wasteType" class="form-select">
+                                <option value="plate">Plate Waste</option>
+                                <option value="preparation">Preparation Waste</option>
+                                <option value="spoiled">Spoiled Food</option>
+                                <option value="leftover">Leftovers</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Quantity</label>
+                            <div class="flex gap-1">
+                                <input type="number" id="wasteQuantity" class="form-input" placeholder="0.00" step="0.01">
+                                <select id="wasteUnit" class="form-select" style="width: 120px;">
+                                    <option value="kg">Kilograms (kg)</option>
+                                    <option value="g">Grams (g)</option>
+                                    <option value="plates">Plates</option>
+                                    <option value="portions">Portions</option>
+                                    <option value="pieces">Pieces</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Reason for Waste</label>
+                        <select id="wasteReason" class="form-select">
+                            <option value="">Select Reason</option>
+                            <option value="overcooked">Overcooked</option>
+                            <option value="undercooked">Undercooked</option>
+                            <option value="taste">Bad Taste</option>
+                            <option value="freshness">Not Fresh</option>
+                            <option value="overserved">Over Served</option>
+                            <option value="low_attendance">Low Attendance</option>
+                            <option value="burnt">Burnt</option>
+                            <option value="spicy">Too Spicy</option>
+                            <option value="sweet">Too Sweet</option>
+                            <option value="salty">Too Salty</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Additional Notes</label>
+                        <textarea id="wasteNotes" class="form-textarea" placeholder="Any additional observations..."></textarea>
+                    </div>
+                    
+                    <div class="flex-between mt-3">
+                        <button onclick="submitWasteRecord()" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Record Waste
+                        </button>
+                        <button onclick="resetWasteForm()" class="btn btn-secondary">
+                            <i class="fas fa-redo"></i> Reset Form
+                        </button>
+                    </div>
+                </div>
+                <div id="recordMessage" class="alert hidden mt-2"></div>
+            </div>
+
+            <!-- Food Items Management Page -->
+            <div id="foodItemsPage" class="page hidden">
+                <div class="flex-between mb-2">
+                    <h2>Food Items Management</h2>
+                    <button onclick="showAddFoodModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Food Item
+                    </button>
+                </div>
+                
+                <div class="tabs">
+                    <div class="tab active" onclick="showFoodTab('breakfast')">Breakfast</div>
+                    <div class="tab" onclick="showFoodTab('lunch')">Lunch</div>
+                    <div class="tab" onclick="showFoodTab('dinner')">Dinner</div>
+                    <div class="tab" onclick="showFoodTab('all')">All Items</div>
+                </div>
+                
+                <div id="breakfastFoods" class="food-tab">
+                    <h3>Breakfast Items</h3>
+                    <div class="food-grid" id="breakfastItemsGrid">
+                        <!-- Breakfast items will be populated here -->
+                    </div>
+                </div>
+                
+                <div id="lunchFoods" class="food-tab hidden">
+                    <h3>Lunch Items</h3>
+                    <div class="food-grid" id="lunchItemsGrid">
+                        <!-- Lunch items will be populated here -->
+                    </div>
+                </div>
+                
+                <div id="dinnerFoods" class="food-tab hidden">
+                    <h3>Dinner Items</h3>
+                    <div class="food-grid" id="dinnerItemsGrid">
+                        <!-- Dinner items will be populated here -->
+                    </div>
+                </div>
+                
+                <div id="allFoods" class="food-tab hidden">
+                    <div class="table-container mt-2">
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Food Name</th>
+                                    <th>Category</th>
+                                    <th>Meal Type</th>
+                                    <th>Description</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="allFoodItemsTable">
+                                <!-- All food items will be populated here -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Analytics Page -->
+            <div id="analyticsPage" class="page hidden">
+                <h2>Waste Analytics</h2>
+                <div class="tabs">
+                    <div class="tab active" onclick="showAnalyticsTab('daily')">Daily</div>
+                    <div class="tab" onclick="showAnalyticsTab('weekly')">Weekly</div>
+                    <div class="tab" onclick="showAnalyticsTab('monthly')">Monthly</div>
+                    <div class="tab" onclick="showAnalyticsTab('breakfast')">Breakfast Analysis</div>
+                </div>
+
+                <div id="dailyAnalytics" class="analytics-tab">
+                    <div class="chart-container">
+                        <h3>Today's Waste Breakdown</h3>
+                        <canvas id="dailyChart"></canvas>
+                    </div>
+                    <div class="table-container mt-2">
+                        <h3>Today's Waste Records</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Item</th>
+                                    <th>Type</th>
+                                    <th>Quantity</th>
+                                    <th>Reason</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dailyTableBody">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div id="breakfastAnalytics" class="analytics-tab hidden">
+                    <div class="chart-container">
+                        <h3>Breakfast Waste Analysis</h3>
+                        <canvas id="breakfastChart"></canvas>
+                    </div>
+                    <div class="table-container mt-2">
+                        <h3>Top Wasted Breakfast Items</h3>
+                        <table>
+                            <thead>
+                                <tr>
+                                    <th>Food Item</th>
+                                    <th>Total Waste</th>
+                                    <th>Average per Day</th>
+                                    <th>Waste Type</th>
+                                </tr>
+                            </thead>
+                            <tbody id="breakfastTableBody">
+                                <!-- Filled by JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Inventory Page -->
+            <div id="inventoryPage" class="page hidden">
+                <h2>Food Inventory Management</h2>
+                <div class="flex-between mb-2">
+                    <button onclick="showAddItemModal()" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Add New Item
+                    </button>
+                    <div>
+                        <input type="text" id="inventorySearch" class="form-input" placeholder="Search items..." style="width: 300px;" onkeyup="searchInventory()">
+                    </div>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Item Name</th>
+                                <th>Category</th>
+                                <th>Quantity</th>
+                                <th>Unit</th>
+                                <th>Expiry Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventoryTableBody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Reports Page -->
+            <div id="reportsPage" class="page hidden">
+                <h2>Generate Reports</h2>
+                <div class="form-container">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Report Type</label>
+                            <select id="reportType" class="form-select">
+                                <option value="daily">Daily Waste Report</option>
+                                <option value="weekly">Weekly Summary</option>
+                                <option value="monthly">Monthly Analysis</option>
+                                <option value="breakfast">Breakfast Waste Report</option>
+                                <option value="inventory">Inventory Report</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">Hostel</label>
+                            <select id="reportHostel" class="form-select">
+                                <option value="all">All Hostels</option>
+                                <option value="hostel-a">Boys Hostel A</option>
+                                <option value="hostel-b">Girls Hostel B</option>
+                                <option value="hostel-c">PG Hostel</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">Start Date</label>
+                            <input type="date" id="reportStartDate" class="form-input">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">End Date</label>
+                            <input type="date" id="reportEndDate" class="form-input">
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Format</label>
+                        <div class="flex gap-1">
+                            <label><input type="radio" name="format" value="html" checked> HTML</label>
+                            <label><input type="radio" name="format" value="pdf"> PDF</label>
+                            <label><input type="radio" name="format" value="excel"> Excel</label>
+                        </div>
+                    </div>
+                    <div class="flex gap-1 mt-3">
+                        <button onclick="generateReport()" class="btn btn-primary">
+                            <i class="fas fa-file-download"></i> Generate Report
+                        </button>
+                        <button onclick="previewReport()" class="btn btn-secondary">
+                            <i class="fas fa-eye"></i> Preview
+                        </button>
+                    </div>
+                </div>
+                <div id="reportPreview" class="hidden mt-3">
+                    <div class="table-container">
+                        <h3>Report Preview</h3>
+                        <div id="reportContent"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Users Page -->
+            <div id="usersPage" class="page hidden">
+                <h2>User Management</h2>
+                <div class="flex-between mb-2">
+                    <button onclick="showAddUserModal()" class="btn btn-primary">
+                        <i class="fas fa-user-plus"></i> Add New User
+                    </button>
+                </div>
+                <div class="table-container">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Username</th>
+                                <th>Email</th>
+                                <th>Role</th>
+                                <th>Hostel</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="usersTableBody">
+                            <!-- Filled by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Food Item Modal -->
+    <div id="foodModal" class="modal hidden">
+        <div class="modal-content">
+            <h3 id="modalTitle">Add Food Item</h3>
+            <div class="form-group">
+                <label class="form-label">Food Name</label>
+                <input type="text" id="modalFoodName" class="form-input" placeholder="e.g., Idli, Dosa, Puri">
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Meal Type</label>
+                    <select id="modalMealType" class="form-select">
+                        <option value="breakfast">Breakfast</option>
+                        <option value="lunch">Lunch</option>
+                        <option value="dinner">Dinner</option>
+                        <option value="snack">Snack</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Category</label>
+                    <select id="modalFoodCategory" class="form-select">
+                        <option value="south_indian">South Indian</option>
+                        <option value="north_indian">North Indian</option>
+                        <option value="continental">Continental</option>
+                        <option value="snacks">Snacks</option>
+                        <option value="beverages">Beverages</option>
+                        <option value="desserts">Desserts</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Description</label>
+                <textarea id="modalFoodDesc" class="form-textarea" placeholder="Description of the food item"></textarea>
+            </div>
+            <div class="form-row">
+                <div class="form-group">
+                    <label class="form-label">Default Unit</label>
+                    <select id="modalFoodUnit" class="form-select">
+                        <option value="pieces">Pieces</option>
+                        <option value="plates">Plates</option>
+                        <option value="kg">Kilograms</option>
+                        <option value="liters">Liters</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Average Serving Size</label>
+                    <input type="text" id="modalServingSize" class="form-input" placeholder="e.g., 2 pieces, 1 plate">
+                </div>
+            </div>
+            <div class="flex-between mt-3">
+                <button onclick="saveFoodItem()" class="btn btn-primary">Save</button>
+                <button onclick="closeFoodModal()" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- JavaScript Backend Simulation -->
+    <script>
+        // ====================
+        // ENHANCED DATABASE WITH INDIAN FOOD ITEMS
+        // ====================
+        const Database = {
+            users: [
+                { id: 1, name: "Admin User", username: "admin", email: "admin@hostel.com", password: "admin123", role: "admin", hostel: "All" },
+                { id: 2, name: "Manager", username: "manager", email: "manager@hostel.com", password: "manager123", role: "manager", hostel: "Hostel A" },
+                { id: 3, name: "Staff", username: "staff", email: "staff@hostel.com", password: "staff123", role: "staff", hostel: "Hostel A" },
+                { id: 4, name: "Student", username: "student", email: "student@hostel.com", password: "student123", role: "student", hostel: "Hostel A" }
+            ],
+            
+            // ENHANCED FOOD ITEMS DATABASE
+            foodItems: [
+                // BREAKFAST ITEMS
+                { id: 1, name: "Idli", mealType: "breakfast", category: "south_indian", 
+                  description: "Steamed rice cake", unit: "pieces", servingSize: "2 pieces",
+                  icon: "🥟", popularity: 9, avgWaste: 0.5 },
+                { id: 2, name: "Dosa", mealType: "breakfast", category: "south_indian", 
+                  description: "Crispy rice crepe", unit: "pieces", servingSize: "1 piece",
+                  icon: "🥞", popularity: 8, avgWaste: 0.3 },
+                { id: 3, name: "Puri", mealType: "breakfast", category: "north_indian", 
+                  description: "Deep fried bread", unit: "pieces", servingSize: "3 pieces",
+                  icon: "🍘", popularity: 7, avgWaste: 0.8 },
+                { id: 4, name: "Upma", mealType: "breakfast", category: "south_indian", 
+                  description: "Semolina porridge", unit: "plates", servingSize: "1 plate",
+                  icon: "🍲", popularity: 6, avgWaste: 1.2 },
+                { id: 5, name: "Chutney", mealType: "breakfast", category: "south_indian", 
+                  description: "Coconut/tomato chutney", unit: "grams", servingSize: "50g",
+                  icon: "🥣", popularity: 10, avgWaste: 0.2 },
+                { id: 6, name: "Sambar", mealType: "breakfast", category: "south_indian", 
+                  description: "Lentil vegetable stew", unit: "ml", servingSize: "100ml",
+                  icon: "🥘", popularity: 9, avgWaste: 0.4 },
+                { id: 7, name: "Pongal", mealType: "breakfast", category: "south_indian", 
+                  description: "Rice and lentil dish", unit: "plates", servingSize: "1 plate",
+                  icon: "🍚", popularity: 7, avgWaste: 0.6 },
+                { id: 8, name: "Vada", mealType: "breakfast", category: "south_indian", 
+                  description: "Fried lentil donut", unit: "pieces", servingSize: "2 pieces",
+                  icon: "🥨", popularity: 8, avgWaste: 0.7 },
+                { id: 9, name: "Poha", mealType: "breakfast", category: "north_indian", 
+                  description: "Flattened rice dish", unit: "plates", servingSize: "1 plate",
+                  icon: "🍚", popularity: 7, avgWaste: 0.5 },
+                { id: 10, name: "Paratha", mealType: "breakfast", category: "north_indian", 
+                  description: "Flatbread with stuffing", unit: "pieces", servingSize: "1 piece",
+                  icon: "🥙", popularity: 8, avgWaste: 0.4 },
+                { id: 11, name: "Bread Toast", mealType: "breakfast", category: "continental", 
+                  description: "Toasted bread with butter", unit: "pieces", servingSize: "2 slices",
+                  icon: "🍞", popularity: 6, avgWaste: 0.3 },
+                { id: 12, name: "Boiled Eggs", mealType: "breakfast", category: "continental", 
+                  description: "Hard boiled eggs", unit: "pieces", servingSize: "1 piece",
+                  icon: "🥚", popularity: 7, avgWaste: 0.2 },
+                { id: 13, name: "Cornflakes", mealType: "breakfast", category: "continental", 
+                  description: "Cereal with milk", unit: "bowls", servingSize: "1 bowl",
+                  icon: "🥣", popularity: 5, avgWaste: 0.4 },
+                { id: 14, name: "Tea", mealType: "breakfast", category: "beverages", 
+                  description: "Milk tea", unit: "cups", servingSize: "1 cup",
+                  icon: "🍵", popularity: 10, avgWaste: 0.1 },
+                { id: 15, name: "Coffee", mealType: "breakfast", category: "beverages", 
+                  description: "Filter coffee", unit: "cups", servingSize: "1 cup",
+                  icon: "☕", popularity: 8, avgWaste: 0.1 },
+                { id: 16, name: "Milk", mealType: "breakfast", category: "beverages", 
+                  description: "Plain milk", unit: "glasses", servingSize: "1 glass",
+                  icon: "🥛", popularity: 7, avgWaste: 0.3 },
+                { id: 17, name: "Banana", mealType: "breakfast", category: "fruits", 
+                  description: "Fresh banana", unit: "pieces", servingSize: "1 piece",
+                  icon: "🍌", popularity: 6, avgWaste: 0.1 },
+                
+                // LUNCH ITEMS
+                { id: 18, name: "Rice", mealType: "lunch", category: "main_course", 
+                  description: "Steamed rice", unit: "plates", servingSize: "1 plate",
+                  icon: "🍚", popularity: 10, avgWaste: 0.8 },
+                { id: 19, name: "Chapati", mealType: "lunch", category: "main_course", 
+                  description: "Whole wheat flatbread", unit: "pieces", servingSize: "3 pieces",
+                  icon: "🫓", popularity: 9, avgWaste: 0.5 },
+                { id: 20, name: "Dal", mealType: "lunch", category: "curry", 
+                  description: "Lentil curry", unit: "bowls", servingSize: "1 bowl",
+                  icon: "🥣", popularity: 9, avgWaste: 0.4 },
+                
+                // DINNER ITEMS
+                { id: 21, name: "Roti", mealType: "dinner", category: "main_course", 
+                  description: "Whole wheat bread", unit: "pieces", servingSize: "3 pieces",
+                  icon: "🫓", popularity: 8, avgWaste: 0.6 }
+            ],
+            
+            wasteRecords: [
+                { id: 1, meal: "breakfast", itemId: 1, item: "Idli", type: "plate", quantity: 5.2, unit: "pieces", reason: "Overcooked", recordedBy: "sarah", date: "2024-01-15 08:30" },
+                { id: 2, meal: "breakfast", itemId: 2, item: "Dosa", type: "plate", quantity: 3.1, unit: "pieces", reason: "Burnt", recordedBy: "john", date: "2024-01-15 08:45" },
+                { id: 3, meal: "breakfast", itemId: 3, item: "Puri", type: "preparation", quantity: 2.5, unit: "pieces", reason: "Too oily", recordedBy: "sarah", date: "2024-01-15 09:00" },
+                { id: 4, meal: "breakfast", itemId: 4, item: "Upma", type: "leftover", quantity: 4.3, unit: "kg", reason: "Low Attendance", recordedBy: "sarah", date: "2024-01-16 08:15" },
+                { id: 5, meal: "breakfast", itemId: 5, item: "Chutney", type: "spoiled", quantity: 1.8, unit: "kg", reason: "Not fresh", recordedBy: "john", date: "2024-01-16 08:30" }
+            ],
+            
+            inventory: [
+                { id: 1, name: "Rice", category: "Grains", quantity: 150, unit: "kg", expiry: "2024-06-30", status: "in_stock" },
+                { id: 2, name: "Urad Dal", category: "Pulses", quantity: 45, unit: "kg", expiry: "2024-08-20", status: "in_stock" },
+                { id: 3, name: "Semolina", category: "Grains", quantity: 30, unit: "kg", expiry: "2024-05-15", status: "low_stock" },
+                { id: 4, name: "Coconut", category: "Vegetables", quantity: 25, unit: "pieces", expiry: "2024-01-25", status: "in_stock" },
+                { id: 5, name: "Tomatoes", category: "Vegetables", quantity: 20, unit: "kg", expiry: "2024-01-22", status: "low_stock" }
+            ],
+            
+            reports: [],
+            analytics: {
+                dailyWaste: 25.4,
+                weeklyAvg: 18.7,
+                wasteReduction: 15,
+                mealsServed: 342
+            }
+        };
+
+        // ====================
+        // STATE MANAGEMENT
+        // ====================
+        let currentUser = null;
+        let currentPage = 'dashboard';
+        let charts = {};
+        let selectedFoodItem = null;
+
+        // ====================
+        // AUTHENTICATION
+        // ====================
+        function login() {
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+            const role = document.getElementById('loginRole').value;
+
+            const user = Database.users.find(u => 
+                u.username === username && 
+                u.password === password && 
+                u.role === role
+            );
+
+            if (user) {
+                currentUser = user;
+                showApp();
+                showAlert('success', 'Login successful!');
+                updateUserDisplay();
+                loadDashboard();
+            } else {
+                showAlert('error', 'Invalid credentials or role mismatch');
+            }
+        }
+
+        function register() {
+            const name = document.getElementById('regName').value;
+            const email = document.getElementById('regEmail').value;
+            const username = document.getElementById('regUsername').value;
+            const password = document.getElementById('regPassword').value;
+            const role = document.getElementById('regRole').value;
+
+            if (!name || !email || !username || !password) {
+                showAlert('error', 'Please fill all fields');
+                return;
+            }
+
+            const newUser = {
+                id: Database.users.length + 1,
+                name,
+                email,
+                username,
+                password,
+                role,
+                hostel: "Hostel A"
+            };
+
+            Database.users.push(newUser);
+            showAlert('success', 'Registration successful! Please login.');
+            showLogin();
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('appScreen').classList.add('hidden');
+            document.getElementById('authScreen').classList.remove('hidden');
+            resetForms();
+        }
+
+        function showLogin() {
+            document.getElementById('loginForm').classList.remove('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+        }
+
+        function showRegister() {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.remove('hidden');
+        }
+
+        // ====================
+        // PAGE NAVIGATION
+        // ====================
+        function showPage(page) {
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(p => p.classList.add('hidden'));
+            document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+            
+            // Show selected page
+            document.getElementById(page + 'Page').classList.remove('hidden');
+            document.querySelectorAll('.nav-item').forEach(n => {
+                if (n.textContent.includes(page.charAt(0).toUpperCase() + page.slice(1))) {
+                    n.classList.add('active');
+                }
+            });
+            
+            currentPage = page;
+            
+            // Load page data
+            switch(page) {
+                case 'dashboard': loadDashboard(); break;
+                case 'record': loadRecordPage(); break;
+                case 'foodItems': loadFoodItemsPage(); break;
+                case 'analytics': loadAnalytics(); break;
+                case 'inventory': loadInventory(); break;
+                case 'reports': loadReports(); break;
+                case 'users': loadUsers(); break;
+            }
+        }
+
+        // ====================
+        // DASHBOARD
+        // ====================
+        function loadDashboard() {
+            // Update stats
+            document.getElementById('todayWaste').textContent = Database.analytics.dailyWaste + ' kg';
+            document.getElementById('weeklyAvg').textContent = Database.analytics.weeklyAvg + ' kg/day';
+            document.getElementById('mealsServed').textContent = Database.analytics.mealsServed;
+            document.getElementById('wasteReduction').textContent = Database.analytics.wasteReduction + '%';
+
+            // Load recent waste records
+            const recentWasteBody = document.getElementById('recentWasteBody');
+            recentWasteBody.innerHTML = '';
+            Database.wasteRecords.slice(-5).reverse().forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.date}</td>
+                    <td><span class="food-category category-${record.meal}">${record.meal}</span></td>
+                    <td>${record.item}</td>
+                    <td><span class="badge ${getWasteTypeBadge(record.type)}">${record.type}</span></td>
+                    <td>${record.quantity} ${record.unit}</td>
+                    <td>${record.recordedBy}</td>
+                `;
+                recentWasteBody.appendChild(row);
+            });
+
+            // Initialize charts
+            initializeCharts();
+        }
+
+        function initializeCharts() {
+            // Destroy existing charts
+            Object.values(charts).forEach(chart => chart.destroy());
+
+            // Waste Trend Chart
+            const trendCtx = document.getElementById('wasteTrendChart').getContext('2d');
+            charts.trend = new Chart(trendCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                    datasets: [{
+                        label: 'Waste (kg)',
+                        data: [22, 19, 24, 25, 26, 23, 25],
+                        borderColor: '#2E7D32',
+                        backgroundColor: 'rgba(46, 125, 50, 0.1)',
+                        borderWidth: 2,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: true }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Waste (kg)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Meal Waste Chart
+            const mealCtx = document.getElementById('mealWasteChart').getContext('2d');
+            charts.meal = new Chart(mealCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Breakfast', 'Lunch', 'Dinner'],
+                    datasets: [{
+                        label: 'Waste (kg)',
+                        data: [8, 12, 10],
+                        backgroundColor: ['#4caf50', '#2196f3', '#ff9800']
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Waste (kg)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Top Waste Chart
+            const topCtx = document.getElementById('topWasteChart').getContext('2d');
+            
+            // Calculate top wasted items
+            const wasteByItem = {};
+            Database.wasteRecords.forEach(record => {
+                if (!wasteByItem[record.item]) {
+                    wasteByItem[record.item] = 0;
+                }
+                wasteByItem[record.item] += record.quantity;
+            });
+            
+            const topItems = Object.entries(wasteByItem)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 5);
+            
+            charts.top = new Chart(topCtx, {
+                type: 'horizontalBar',
+                data: {
+                    labels: topItems.map(item => item[0]),
+                    datasets: [{
+                        label: 'Waste (units)',
+                        data: topItems.map(item => item[1]),
+                        backgroundColor: '#f44336'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    indexAxis: 'y',
+                    plugins: {
+                        legend: { display: false }
+                    },
+                    scales: {
+                        x: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Quantity'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ====================
+        // RECORD WASTE
+        // ====================
+        function loadRecordPage() {
+            // Reset form
+            resetWasteForm();
+            // Load food items
+            loadFoodItemsForSelection();
+        }
+
+        function loadFoodItemsForSelection() {
+            const container = document.getElementById('foodItemsContainer');
+            container.innerHTML = '';
+            
+            Database.foodItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.onclick = () => selectFoodItem(item);
+                card.innerHTML = `
+                    <div class="food-icon">${item.icon}</div>
+                    <div class="food-name">${item.name}</div>
+                    <div class="food-cat">${item.category.replace('_', ' ')}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function selectFoodItem(item) {
+            selectedFoodItem = item;
+            
+            // Update UI
+            document.querySelectorAll('.food-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            
+            event.currentTarget.classList.add('selected');
+            
+            // Show selected info
+            document.getElementById('selectedFoodInfo').classList.remove('hidden');
+            document.getElementById('selectedFoodName').textContent = item.name;
+            
+            // Set default unit
+            document.getElementById('wasteUnit').value = item.unit;
+        }
+
+        function filterFoodItems() {
+            const mealType = document.getElementById('mealSession').value;
+            const container = document.getElementById('foodItemsContainer');
+            
+            if (!mealType) {
+                loadFoodItemsForSelection();
+                return;
+            }
+            
+            container.innerHTML = '';
+            const filteredItems = Database.foodItems.filter(item => 
+                item.mealType === mealType
+            );
+            
+            filteredItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.onclick = () => selectFoodItem(item);
+                card.innerHTML = `
+                    <div class="food-icon">${item.icon}</div>
+                    <div class="food-name">${item.name}</div>
+                    <div class="food-cat">${item.category.replace('_', ' ')}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showAllFoodItems() {
+            document.getElementById('mealSession').value = '';
+            loadFoodItemsForSelection();
+        }
+
+        function clearFoodSelection() {
+            selectedFoodItem = null;
+            document.querySelectorAll('.food-card').forEach(card => {
+                card.classList.remove('selected');
+            });
+            document.getElementById('selectedFoodInfo').classList.add('hidden');
+        }
+
+        function submitWasteRecord() {
+            const meal = document.getElementById('mealSession').value;
+            const type = document.getElementById('wasteType').value;
+            const quantity = document.getElementById('wasteQuantity').value;
+            const unit = document.getElementById('wasteUnit').value;
+            const reason = document.getElementById('wasteReason').value;
+            const notes = document.getElementById('wasteNotes').value;
+
+            if (!meal || !selectedFoodItem || !quantity) {
+                showAlert('error', 'Please select meal, food item, and enter quantity');
+                return;
+            }
+
+            const newRecord = {
+                id: Database.wasteRecords.length + 1,
+                meal: meal,
+                itemId: selectedFoodItem.id,
+                item: selectedFoodItem.name,
+                type: type,
+                quantity: parseFloat(quantity),
+                unit: unit,
+                reason: reason,
+                notes: notes,
+                recordedBy: currentUser.username,
+                date: new Date().toLocaleString()
+            };
+
+            Database.wasteRecords.push(newRecord);
+            
+            // Update analytics
+            Database.analytics.dailyWaste += parseFloat(quantity);
+            
+            showAlert('success', `${selectedFoodItem.name} waste recorded successfully!`);
+            resetWasteForm();
+            
+            // If on dashboard, refresh
+            if (currentPage === 'dashboard') {
+                loadDashboard();
+            }
+        }
+
+        function resetWasteForm() {
+            document.getElementById('mealSession').value = '';
+            document.getElementById('wasteType').value = 'plate';
+            document.getElementById('wasteQuantity').value = '';
+            document.getElementById('wasteUnit').value = 'kg';
+            document.getElementById('wasteReason').value = '';
+            document.getElementById('wasteNotes').value = '';
+            clearFoodSelection();
+            loadFoodItemsForSelection();
+        }
+
+        // ====================
+        // FOOD ITEMS MANAGEMENT
+        // ====================
+        function loadFoodItemsPage() {
+            showFoodTab('breakfast');
+        }
+
+        function showFoodTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.food-tab').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tab + 'Foods').classList.remove('hidden');
+            document.querySelectorAll('.tab').forEach(t => {
+                if (t.textContent.toLowerCase().includes(tab)) {
+                    t.classList.add('active');
+                }
+            });
+
+            // Load tab data
+            switch(tab) {
+                case 'breakfast':
+                    loadBreakfastItems();
+                    break;
+                case 'lunch':
+                    loadLunchItems();
+                    break;
+                case 'dinner':
+                    loadDinnerItems();
+                    break;
+                case 'all':
+                    loadAllFoodItemsTable();
+                    break;
+            }
+        }
+
+        function loadBreakfastItems() {
+            const container = document.getElementById('breakfastItemsGrid');
+            container.innerHTML = '';
+            
+            const breakfastItems = Database.foodItems.filter(item => item.mealType === 'breakfast');
+            
+            breakfastItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.innerHTML = `
+                    <div class="food-icon">${item.icon}</div>
+                    <div class="food-name">${item.name}</div>
+                    <div class="food-cat">${item.category.replace('_', ' ')}</div>
+                    <div class="mt-1" style="font-size: 0.8rem; color: #666;">
+                        <div>Unit: ${item.unit}</div>
+                        <div>Serving: ${item.servingSize}</div>
+                    </div>
+                    <div class="flex-between mt-1">
+                        <span class="badge badge-primary">ID: ${item.id}</span>
+                        <button onclick="editFoodItem(${item.id})" class="btn btn-small">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadLunchItems() {
+            const container = document.getElementById('lunchItemsGrid');
+            container.innerHTML = '';
+            
+            const lunchItems = Database.foodItems.filter(item => item.mealType === 'lunch');
+            
+            lunchItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.innerHTML = `
+                    <div class="food-icon">${item.icon}</div>
+                    <div class="food-name">${item.name}</div>
+                    <div class="food-cat">${item.category.replace('_', ' ')}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadDinnerItems() {
+            const container = document.getElementById('dinnerItemsGrid');
+            container.innerHTML = '';
+            
+            const dinnerItems = Database.foodItems.filter(item => item.mealType === 'dinner');
+            
+            dinnerItems.forEach(item => {
+                const card = document.createElement('div');
+                card.className = 'food-card';
+                card.innerHTML = `
+                    <div class="food-icon">${item.icon}</div>
+                    <div class="food-name">${item.name}</div>
+                    <div class="food-cat">${item.category.replace('_', ' ')}</div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function loadAllFoodItemsTable() {
+            const tableBody = document.getElementById('allFoodItemsTable');
+            tableBody.innerHTML = '';
+            
+            Database.foodItems.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.id}</td>
+                    <td><strong>${item.name}</strong> ${item.icon}</td>
+                    <td><span class="badge ${getFoodCategoryBadge(item.category)}">${item.category.replace('_', ' ')}</span></td>
+                    <td><span class="food-category category-${item.mealType}">${item.mealType}</span></td>
+                    <td>${item.description || '-'}</td>
+                    <td>
+                        <button onclick="editFoodItem(${item.id})" class="btn btn-small">
+                            <i class="fas fa-edit"></i>
+                        </button>
+                        <button onclick="deleteFoodItem(${item.id})" class="btn btn-small">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        function showAddFoodModal() {
+            document.getElementById('modalTitle').textContent = 'Add Food Item';
+            document.getElementById('modalFoodName').value = '';
+            document.getElementById('modalMealType').value = 'breakfast';
+            document.getElementById('modalFoodCategory').value = 'south_indian';
+            document.getElementById('modalFoodDesc').value = '';
+            document.getElementById('modalFoodUnit').value = 'pieces';
+            document.getElementById('modalServingSize').value = '';
+            document.getElementById('foodModal').classList.remove('hidden');
+        }
+
+        function closeFoodModal() {
+            document.getElementById('foodModal').classList.add('hidden');
+        }
+
+        function saveFoodItem() {
+            const name = document.getElementById('modalFoodName').value;
+            const mealType = document.getElementById('modalMealType').value;
+            const category = document.getElementById('modalFoodCategory').value;
+            const description = document.getElementById('modalFoodDesc').value;
+            const unit = document.getElementById('modalFoodUnit').value;
+            const servingSize = document.getElementById('modalServingSize').value;
+
+            if (!name) {
+                showAlert('error', 'Please enter food name');
+                return;
+            }
+
+            const newFoodItem = {
+                id: Database.foodItems.length + 1,
+                name: name,
+                mealType: mealType,
+                category: category,
+                description: description,
+                unit: unit,
+                servingSize: servingSize,
+                icon: getFoodIcon(name),
+                popularity: 5,
+                avgWaste: 0
+            };
+
+            Database.foodItems.push(newFoodItem);
+            closeFoodModal();
+            showAlert('success', `${name} added successfully!`);
+            
+            // Refresh current tab
+            loadFoodItemsPage();
+        }
+
+        function getFoodIcon(foodName) {
+            const iconMap = {
+                'idli': '🥟',
+                'dosa': '🥞',
+                'puri': '🍘',
+                'upma': '🍲',
+                'chutney': '🥣',
+                'sambar': '🥘',
+                'pongal': '🍚',
+                'vada': '🥨',
+                'poha': '🍚',
+                'paratha': '🥙',
+                'rice': '🍚',
+                'chapati': '🫓',
+                'dal': '🥣',
+                'roti': '🫓',
+                'bread': '🍞',
+                'egg': '🥚',
+                'cornflakes': '🥣',
+                'tea': '🍵',
+                'coffee': '☕',
+                'milk': '🥛',
+                'banana': '🍌'
+            };
+            
+            const lowerName = foodName.toLowerCase();
+            for (const [key, icon] of Object.entries(iconMap)) {
+                if (lowerName.includes(key)) {
+                    return icon;
+                }
+            }
+            return '🍽️';
+        }
+
+        // ====================
+        // ANALYTICS
+        // ====================
+        function loadAnalytics() {
+            showAnalyticsTab('daily');
+        }
+
+        function showAnalyticsTab(tab) {
+            // Hide all tabs
+            document.querySelectorAll('.analytics-tab').forEach(t => t.classList.add('hidden'));
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            
+            // Show selected tab
+            document.getElementById(tab + 'Analytics').classList.remove('hidden');
+            document.querySelectorAll('.tab').forEach(t => {
+                if (t.textContent.toLowerCase().includes(tab)) {
+                    t.classList.add('active');
+                }
+            });
+
+            // Load tab data
+            switch(tab) {
+                case 'daily':
+                    loadDailyAnalytics();
+                    break;
+                case 'breakfast':
+                    loadBreakfastAnalytics();
+                    break;
+            }
+        }
+
+        function loadBreakfastAnalytics() {
+            // Filter breakfast waste records
+            const breakfastWaste = Database.wasteRecords.filter(record => record.meal === 'breakfast');
+            
+            // Calculate waste by breakfast item
+            const wasteByBreakfastItem = {};
+            breakfastWaste.forEach(record => {
+                if (!wasteByBreakfastItem[record.item]) {
+                    wasteByBreakfastItem[record.item] = {
+                        total: 0,
+                        count: 0,
+                        types: {}
+                    };
+                }
+                wasteByBreakfastItem[record.item].total += record.quantity;
+                wasteByBreakfastItem[record.item].count += 1;
+                
+                if (!wasteByBreakfastItem[record.item].types[record.type]) {
+                    wasteByBreakfastItem[record.item].types[record.type] = 0;
+                }
+                wasteByBreakfastItem[record.item].types[record.type] += record.quantity;
+            });
+            
+            // Sort by total waste
+            const sortedItems = Object.entries(wasteByBreakfastItem)
+                .sort((a, b) => b[1].total - a[1].total);
+            
+            // Update table
+            const tableBody = document.getElementById('breakfastTableBody');
+            tableBody.innerHTML = '';
+            
+            sortedItems.forEach(([item, data]) => {
+                const row = document.createElement('tr');
+                const mainType = Object.keys(data.types).reduce((a, b) => 
+                    data.types[a] > data.types[b] ? a : b
+                );
+                
+                row.innerHTML = `
+                    <td><strong>${item}</strong></td>
+                    <td>${data.total.toFixed(1)} units</td>
+                    <td>${(data.total / data.count).toFixed(1)} units/day</td>
+                    <td><span class="badge ${getWasteTypeBadge(mainType)}">${mainType}</span></td>
+                `;
+                tableBody.appendChild(row);
+            });
+            
+            // Update chart
+            updateBreakfastChart(sortedItems.slice(0, 5));
+        }
+
+        function updateBreakfastChart(topItems) {
+            const ctx = document.getElementById('breakfastChart').getContext('2d');
+            
+            if (charts.breakfast) {
+                charts.breakfast.destroy();
+            }
+            
+            charts.breakfast = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: topItems.map(item => item[0]),
+                    datasets: [{
+                        label: 'Total Waste',
+                        data: topItems.map(item => item[1].total),
+                        backgroundColor: '#ff9800'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        title: {
+                            display: true,
+                            text: 'Top 5 Wasted Breakfast Items'
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: 'Quantity (units)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // ====================
+        // UTILITY FUNCTIONS
+        // ====================
+        function showApp() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('appScreen').classList.remove('hidden');
+            showPage('dashboard');
+        }
+
+        function updateUserDisplay() {
+            if (currentUser) {
+                document.getElementById('userName').textContent = currentUser.name;
+                document.getElementById('userRole').textContent = currentUser.role.charAt(0).toUpperCase() + currentUser.role.slice(1);
+                document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            }
+        }
+
+        function showAlert(type, message) {
+            const alertDiv = document.getElementById('authMessage') || 
+                           document.getElementById('recordMessage') ||
+                           document.createElement('div');
+            
+            if (!alertDiv.parentElement) {
+                alertDiv.id = 'tempAlert';
+                document.querySelector('.main').prepend(alertDiv);
+            }
+            
+            alertDiv.className = `alert alert-${type}`;
+            alertDiv.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-circle'}"></i>
+                ${message}
+            `;
+            alertDiv.classList.remove('hidden');
+            
+            if (type === 'success') {
+                setTimeout(() => {
+                    alertDiv.classList.add('hidden');
+                }, 3000);
+            }
+        }
+
+        function getWasteTypeBadge(type) {
+            switch(type) {
+                case 'plate': return 'badge-danger';
+                case 'preparation': return 'badge-warning';
+                case 'spoiled': return 'badge-info';
+                case 'leftover': return 'badge-success';
+                default: return 'badge-info';
+            }
+        }
+
+        function getFoodCategoryBadge(category) {
+            switch(category) {
+                case 'south_indian': return 'badge-primary';
+                case 'north_indian': return 'badge-warning';
+                case 'continental': return 'badge-info';
+                case 'beverages': return 'badge-success';
+                default: return 'badge-info';
+            }
+        }
+
+        function getInventoryStatusBadge(status) {
+            switch(status) {
+                case 'in_stock': return 'badge-success';
+                case 'low_stock': return 'badge-warning';
+                case 'out_of_stock': return 'badge-danger';
+                case 'expiring_soon': return 'badge-info';
+                default: return 'badge-info';
+            }
+        }
+
+        function getRoleBadge(role) {
+            switch(role) {
+                case 'admin': return 'badge-danger';
+                case 'manager': return 'badge-warning';
+                case 'staff': return 'badge-info';
+                case 'student': return 'badge-success';
+                default: return 'badge-info';
+            }
+        }
+
+        function resetForms() {
+            showLogin();
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginRole').value = 'admin';
+        }
+
+        // Initialize on load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Set default dates for forms
+            const today = new Date().toISOString().split('T')[0];
+            const lastWeek = new Date(Date.now() - 7*24*60*60*1000).toISOString().split('T')[0];
+            
+            const dateInputs = document.querySelectorAll('input[type="date"]');
+            dateInputs.forEach(input => {
+                if (!input.value) {
+                    input.value = input.id.includes('Start') ? lastWeek : today;
+                }
+            });
+            
+            // Add sample breakfast waste data for demonstration
+            if (Database.wasteRecords.length < 10) {
+                const sampleRecords = [
+                    { meal: "breakfast", itemId: 1, item: "Idli", type: "plate", quantity: 12, unit: "pieces", reason: "Too soft", recordedBy: "sarah", date: "Today 08:15" },
+                    { meal: "breakfast", itemId: 2, item: "Dosa", type: "plate", quantity: 8, unit: "pieces", reason: "Burnt edges", recordedBy: "john", date: "Today 08:30" },
+                    { meal: "breakfast", itemId: 3, item: "Puri", type: "preparation", quantity: 15, unit: "pieces", reason: "Too oily", recordedBy: "sarah", date: "Today 08:45" },
+                    { meal: "breakfast", itemId: 4, item: "Upma", type: "leftover", quantity: 2.5, unit: "kg", reason: "Low attendance", recordedBy: "john", date: "Today 09:00" },
+                    { meal: "breakfast", itemId: 5, item: "Chutney", type: "spoiled", quantity: 0.8, unit: "kg", reason: "Not fresh", recordedBy: "sarah", date: "Today 09:15" },
+                    { meal: "breakfast", itemId: 6, item: "Sambar", type: "plate", quantity: 1.2, unit: "liters", reason: "Too spicy", recordedBy: "john", date: "Yesterday 08:20" },
+                    { meal: "breakfast", itemId: 7, item: "Pongal", type: "leftover", quantity: 3.1, unit: "kg", reason: "Made too much", recordedBy: "sarah", date: "Yesterday 08:35" },
+                    { meal: "breakfast", itemId: 8, item: "Vada", type: "preparation", quantity: 20, unit: "pieces", reason: "Overcooked", recordedBy: "john", date: "Yesterday 08:50" }
+                ];
+                
+                sampleRecords.forEach(record => {
+                    if (!Database.wasteRecords.some(r => r.item === record.item && r.date === record.date)) {
+                        record.id = Database.wasteRecords.length + 1;
+                        Database.wasteRecords.push(record);
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
